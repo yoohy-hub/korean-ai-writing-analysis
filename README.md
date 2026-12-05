@@ -4,7 +4,21 @@
 
 **Huan-Yi Liu** · Institute of Humanities, Sungkyunkwan University · [ORCID 0009-0000-9116-9810](https://orcid.org/0009-0000-9116-9810)
 
-This package contains the Python code and pseudonymized numerical and categorical data that fall within the analytical scope of the manuscript. Learner texts, direct identifiers, original identifiers, identity keys and the original Excel/JSONL files are not distributed. Date of publication-scope review: **2026-11-14**.
+This package contains the Python code and pseudonymized numerical and categorical data that fall within the analytical scope of the published article. Learner texts, direct identifiers, original identifiers, identity keys and the original Excel/JSONL files are not distributed. Date of publication-scope review: **2026-11-14**.
+
+## Associated publication
+
+This repository provides the Python analysis code and pseudonymized analytical data underlying the following published article. Cite the article when referring to the study's findings, and additionally cite the archived release when using the distributed code or data.
+
+**English reference**
+
+> Liu, H. (2026). Patterns of output and textual resource integration in AI collaborative writing among learners of Korean: Correspondences among learner drafts, parallel AI-generated texts, and final texts. *Journal of Korean Language Education, 37*(4), 541–574. https://doi.org/10.18209/iakle.2026.37.4.541
+
+**Korean reference**
+
+> 유환일. (2026). AI 협업 글쓰기 과정에 나타난 학습자의 산출 및 글쓰기 자원 통합 양상 -학습자 초고·AI 병렬 생성본·최종본의 대응 관계-. *한국어교육, 37*(4), 541–574. https://doi.org/10.18209/iakle.2026.37.4.541
+
+The article DOI identifies the published study; the archived release DOI identifies the distributed code and analytical data.
 
 ## Study design and measures
 

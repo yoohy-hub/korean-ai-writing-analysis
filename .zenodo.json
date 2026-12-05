@@ -1,7 +1,7 @@
 {
   "title": "Korean AI collaborative writing analysis: Code and pseudonymized analytical data",
   "upload_type": "software",
-  "description": "Researcher-written Python analysis code and pseudonymized paper-scope analytical data: six F1–F3 automated measures, F4 grammatical-error measurements, F5–F8 form-source metrics, and F9/F10 coding labels. The package contains 252 text rows, 84 task rows and 802 coded meaning units. Learner text and direct/original identifiers are excluded. Raw statistics and within-measure pairwise tests can be replayed; previously reported omnibus adjusted p-values are reference-only and are excluded from independent recalculation claims. 논문 분석 범위의 Python 코드와 가명 분석 자료를 제공하며, 학습자 원문과 식별 정보는 공개하지 않는다.",
+  "description": "This archive provides the Python analysis code and pseudonymized analytical data underlying Liu (2026), \"Patterns of Output and Textual Resource Integration in AI Collaborative Writing among Learners of Korean: Correspondences among Learner Drafts, Parallel AI-Generated Texts, and Final Texts\", Journal of Korean Language Education, 37(4), 541–574 (https://doi.org/10.18209/iakle.2026.37.4.541). Six F1–F3 automated measures, F4 grammatical-error measurements, F5–F8 form-source metrics, and researcher-confirmed F9/F10 coding labels are distributed for 252 texts, 84 tasks and 802 meaning units. Learner texts and direct/original identifiers are excluded. Point estimates, omnibus statistics before multiplicity adjustment and within-measure pairwise tests can be independently recomputed. Previously reported adjusted omnibus p-values are reference-only. 이 기록은 유환일(2026)의 「AI 협업 글쓰기 과정에 나타난 학습자의 산출 및 글쓰기 자원 통합 양상 -학습자 초고·AI 병렬 생성본·최종본의 대응 관계-」(『한국어교육』 37(4), 541–574)에 사용된 Python 코드와 가명 처리 분석 자료를 제공한다. 학습자 원문과 식별 정보는 공개하지 않으며, 기존에 보고한 전체 검정의 보정 p값은 참조용으로 제공한다.",
   "creators": [
     {
       "name": "Liu, Huan-Yi",
@@ -26,6 +26,12 @@
       "identifier": "https://github.com/yoohy-hub/korean-ai-writing-analysis",
       "relation": "isSupplementTo",
       "scheme": "url"
+    },
+    {
+      "identifier": "10.18209/iakle.2026.37.4.541",
+      "relation": "isSupplementTo",
+      "scheme": "doi",
+      "resource_type": "publication-article"
     }
   ],
   "notes": "Executable code: MIT. Pseudonymized data, aggregate tables and research documentation: CC BY 4.0. Original learner texts and identifiers are excluded.",

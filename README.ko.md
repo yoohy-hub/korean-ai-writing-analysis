@@ -6,6 +6,20 @@
 
 이 저장소는 논문의 분석 범위에 해당하는 Python 코드와 익명화된 수치·범주 자료를 제공한다. 공개 범위 점검일: **2026-11-14**.
 
+## 관련 게재 논문
+
+이 저장소는 다음 게재 논문의 분석에 사용된 Python 코드와 가명 처리 분석 자료를 제공한다. 연구 결과를 언급할 때에는 해당 논문을 인용하고, 공개 코드나 자료를 이용할 때에는 아래의 코드·자료 배포본도 함께 인용한다.
+
+**한국어 참고문헌**
+
+> 유환일. (2026). AI 협업 글쓰기 과정에 나타난 학습자의 산출 및 글쓰기 자원 통합 양상 -학습자 초고·AI 병렬 생성본·최종본의 대응 관계-. *한국어교육, 37*(4), 541–574. https://doi.org/10.18209/iakle.2026.37.4.541
+
+**영어 참고문헌**
+
+> Liu, H. (2026). Patterns of output and textual resource integration in AI collaborative writing among learners of Korean: Correspondences among learner drafts, parallel AI-generated texts, and final texts. *Journal of Korean Language Education, 37*(4), 541–574. https://doi.org/10.18209/iakle.2026.37.4.541
+
+논문 DOI는 게재 논문을, 코드·자료 배포본 DOI는 보존된 공개 코드와 분석 자료를 식별한다.
+
 ## 연구 자료와 지표
 
 연구 자료는 중급 한국어 학습자 28명이 2026학년도 1학기에 자기소개, 중고 거래, SNS 게시글 과제를 수행하며 작성한 글이다. 과제마다 학습자 초고(A), AI 생성본(B), 협력 수정을 거친 최종본(C)이 있으며, 전체 규모는 84개 과제, 252편의 텍스트, 802개의 의미 코딩 단위이다. A는 B보다 먼저 작성되었다. 사용한 AI 도구와 프롬프트, A를 AI에 입력했는지 여부는 따로 통제하지 않았다. 따라서 B가 A와 무관하게 생성되었다고 가정하지 않는다.
