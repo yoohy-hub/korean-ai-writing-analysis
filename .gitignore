@@ -10,3 +10,7 @@ private_mapping.json
 *.hwp
 *.hwpx
 *.docx
+
+/관리용_비공개/
+
+/배포파일/

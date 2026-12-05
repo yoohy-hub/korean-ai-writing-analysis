@@ -1,9 +1,9 @@
 {
   "algorithm": "sha256",
-  "generated_at_utc": "2026-12-05T02:21:21.698476+00:00",
+  "generated_at_utc": "2026-12-05T02:30:52.475122+00:00",
   "scope": "Current paper-scope public release; generated user outputs are excluded.",
   "files": {
-    ".gitignore": "ee681cdf26ea69eba5273e8f13263377637933f6075734794adf9da205b3ada3",
+    ".gitignore": "3727445ce0dd7a7c0852cd37e627b69bdb6e6b8a72bbc53e650e22fae6d789f3",
     ".zenodo.json": "31b0480e64520d5c5760a4b0cdaf59f28ab6f195eb11fd8b45dd441bf1ef48aa",
     "CITATION.cff": "c6c1ba2c8adaf4fdcc6bc547a49a93cdf765b3e719daec9975e0bc10feb6f3b8",
     "DATA_AVAILABILITY.md": "c051d989267c5ecbc0b0471284202e85bbaebb3e768d6bc490e0275187a7a1ef",
