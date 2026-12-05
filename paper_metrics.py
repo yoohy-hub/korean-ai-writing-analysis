@@ -1,7 +1,7 @@
 """Text measurement for the paper's six F1–F3 measures and F5–F8 form sources.
 
-Learner text is not bundled. Call these functions only with material you are
-authorized to process. The output contains numerical summaries and no source text.
+Use the distributed pseudonymized analysis-input texts or separately authorized
+material. The output contains numerical summaries and no source text.
 """
 from __future__ import annotations
 import math

@@ -1,7 +1,7 @@
 {
   "title": "Korean AI collaborative writing analysis: Code and pseudonymized analytical data",
   "upload_type": "software",
-  "description": "This archive provides the Python analysis code and pseudonymized analytical data underlying Liu (2026), \"Patterns of Output and Textual Resource Integration in AI Collaborative Writing among Learners of Korean: Correspondences among Learner Drafts, Parallel AI-Generated Texts, and Final Texts\", Journal of Korean Language Education, 37(4), 541–574 (https://doi.org/10.18209/iakle.2026.37.4.541). Six F1–F3 automated measures, F4 grammatical-error measurements, F5–F8 form-source metrics, and researcher-confirmed F9/F10 coding labels are distributed for 252 texts, 84 tasks and 802 meaning units. Learner texts and direct/original identifiers are excluded. Point estimates, omnibus statistics before multiplicity adjustment and within-measure pairwise tests can be independently recomputed. Previously reported adjusted omnibus p-values are reference-only. 이 기록은 유환일(2026)의 「AI 협업 글쓰기 과정에 나타난 학습자의 산출 및 글쓰기 자원 통합 양상 -학습자 초고·AI 병렬 생성본·최종본의 대응 관계-」(『한국어교육』 37(4), 541–574)에 사용된 Python 코드와 가명 처리 분석 자료를 제공한다. 학습자 원문과 식별 정보는 공개하지 않으며, 기존에 보고한 전체 검정의 보정 p값은 참조용으로 제공한다.",
+  "description": "Python code, pseudonymized analytical data and 252 pseudonymized A/B/C analysis-input texts for the 84 writing tasks in Liu (2026), Journal of Korean Language Education, 37(4), 541–574 (https://doi.org/10.18209/iakle.2026.37.4.541).\n\n유환일(2026)의 논문에 사용한 Python 코드, 분석 지표와 코딩값 및 84과제의 가명 처리 A·B·C 분석 입력 텍스트 252편을 제공한다.\n\nTable 3 was calculated with a Holm family of nine omnibus tests. Note 5 describes the adjustment for F1–F3, which comprise the six measures reported in the article. The default Table 3 output reproduces the published adjustment for those six measures from newly calculated unadjusted p-values and the archived family size and ranks. The three unreported measures, their measurements and their p-values are withheld. The archived ranks apply to this study data. The undistributed tests are outside the scope of independent recalculation.\n\nThe `p_holm_original_9` column reproduces the values underlying the published table. The `p_holm_f1_f3` column shows the result of adjusting the six reported measures together. For sentence count these values are `p = .0016714150` (published threshold `p < .01`) and `p = .0005571383`, respectively. F4 uses its separate Friedman omnibus test. The three pairwise comparisons within each measure are Holm-adjusted as described in note 5. The genre comparison uses the six reported measures for its omnibus adjustment.\n\n표 3의 원 분석에서는 전체 검정 9개를 하나의 묶음으로 Holm 보정하였다. 각주 5는 논문에 보고한 F1–F3의 6개 지표에 대한 보정을 기술한다. 표 3의 기본 출력은 다시 산출한 공개 지표의 보정 전 p값과 원래 묶음의 검정 수 및 공개 지표의 순위를 이용해 기존 보정값을 재현한다. 논문에 보고하지 않은 3개 지표의 이름·측정값·p값은 공개 범위에서 제외한다. 순위 정보는 이 연구 자료의 표 3에 적용하며, 비공개 검정 자체의 독립 재산출은 재현 범위에 포함되지 않는다.\n\n`p_holm_original_9` 열은 표 3의 기존 계산값을, `p_holm_f1_f3` 열은 보고한 6개 지표만 보정한 값을 제시한다. 문장 수는 각각 `p = .0016714150`(게재 표기 `p < .01`)과 `p = .0005571383`이다. F4 전체 검정은 별도의 Friedman 검정으로 분석하며, 지표별 세 쌍의 사후검정에는 각주 5에 따라 Holm 보정을 적용한다. 주제별 전체 검정에는 보고한 6개 지표의 보정 범위를 적용한다.",
   "creators": [
     {
       "name": "Liu, Huan-Yi",
@@ -10,7 +10,6 @@
     }
   ],
   "version": "1.0.0",
-  "publication_date": "2026-11-13",
   "license": "MIT",
   "keywords": [
     "Korean language education",
@@ -23,8 +22,8 @@
   ],
   "related_identifiers": [
     {
-      "identifier": "https://github.com/yoohy-hub/korean-ai-writing-analysis",
-      "relation": "isSupplementTo",
+      "identifier": "https://github.com/yoohy-hub/korean-ai-writing-analysis/releases/tag/v1.0.0-update-20261205",
+      "relation": "isIdenticalTo",
       "scheme": "url"
     },
     {
@@ -34,6 +33,7 @@
       "resource_type": "publication-article"
     }
   ],
-  "notes": "Executable code: MIT. Pseudonymized data, aggregate tables and research documentation: CC BY 4.0. Original learner texts and identifiers are excluded.",
+  "notes": "Version 1.0.0, update dated 2026-12-05. Use korean-ai-writing-analysis-v1.0.0-update-20261205.zip for the updated files. Code: MIT. Numerical and categorical analytical data and documentation: CC BY 4.0. See LICENSE-DATA.md for writing texts.",
+  "publication_date": "2026-11-13",
   "doi": "10.5281/zenodo.24191921"
 }

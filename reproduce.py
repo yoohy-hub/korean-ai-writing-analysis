@@ -1,7 +1,7 @@
-"""Measure paper-scope features from separately authorized, pseudonymized text CSV.
+"""Measure paper-scope features from a pseudonymized text CSV.
 
-The private CSV is not included in the release and is never modified. Only
-numerical summaries are exported; learner text and morphology tokens are not.
+Use the distributed analysis-input CSV or a separately authorized CSV. The
+input is preserved and outputs contain numerical summaries only.
 """
 from __future__ import annotations
 import argparse

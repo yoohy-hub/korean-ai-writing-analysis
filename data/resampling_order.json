@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "description": "Fixed order of released participant pseudonyms for reproducing finite bootstrap resampling. No names or original participant identifiers are included.",
+  "participant_order": [
+    "P010",
+    "P001",
+    "P027",
+    "P018",
+    "P015",
+    "P013",
+    "P025",
+    "P006",
+    "P014",
+    "P012",
+    "P020",
+    "P004",
+    "P016",
+    "P003",
+    "P021",
+    "P019",
+    "P017",
+    "P009",
+    "P022",
+    "P011",
+    "P008",
+    "P023",
+    "P028",
+    "P007",
+    "P024",
+    "P005",
+    "P026",
+    "P002"
+  ],
+  "bootstrap": {
+    "method": "BCa",
+    "confidence_level": 0.95,
+    "n_resamples": 20000,
+    "seed": 20260820
+  }
+}

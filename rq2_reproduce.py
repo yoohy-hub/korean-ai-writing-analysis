@@ -4,10 +4,10 @@ No learner text, original identifier, name or demographic variable is required.
 Computations implement the F5–F10 procedures documented in this package.
 The common statistical helper provides Holm adjustment.
 
-The finite BCa bootstrap is run in public participant-ID order. Its resampling
-seed and 20,000 samples match the original procedure, but a different row order
-can change Monte Carlo confidence limits. Original confidence limits remain in
-the reference tables and are compared separately, not silently overwritten.
+The finite BCa bootstrap uses a fixed, released permutation of participant
+pseudonyms. This preserves the resampling sequence without requiring names or
+original identifiers. Original confidence limits remain unchanged in the
+reference tables and are included in the numerical validation.
 """
 from __future__ import annotations
 
@@ -69,14 +69,28 @@ def split_codes(value: str) -> list[str]:
     return list(dict.fromkeys(x.strip() for x in str(value).split("|") if x.strip()))
 
 
-def numeric_rq2(source: pd.DataFrame) -> dict[str, pd.DataFrame]:
+def load_participant_order(data_dir: Path, source: pd.DataFrame) -> list[str]:
+    """Read and validate the released participant order for finite resampling."""
+    metadata = json.loads((data_dir / "resampling_order.json").read_text(encoding="utf-8"))
+    order = metadata["participant_order"]
+    if (not isinstance(order, list) or len(order) != len(set(order))
+            or set(order) != set(source["participant_id"])):
+        raise ValueError("Resampling order must contain every participant exactly once")
+    expected = {"method": "BCa", "confidence_level": .95,
+                "n_resamples": 20000, "seed": 20260820}
+    if metadata.get("bootstrap") != expected:
+        raise ValueError("Resampling settings do not match the documented procedure")
+    return order
+
+
+def numeric_rq2(source: pd.DataFrame, participant_order: list[str]) -> dict[str, pd.DataFrame]:
     """F5–F8 summaries, BCa intervals, genre Friedman and pairwise Wilcoxon."""
     source = source.sort_values(["participant_id", "genre"], kind="stable").copy()
     learner = source.groupby("participant_id", observed=True)[list(F_METRICS)].mean()
     bca_rows, omnibus, posthoc = [], [], []
     for metric, label in F_METRICS.items():
         ci = stats.bootstrap(
-            (learner[metric].to_numpy(float),), np.mean,
+            (learner.loc[participant_order, metric].to_numpy(float),), np.mean,
             confidence_level=.95, method="BCa", n_resamples=20000,
             random_state=np.random.default_rng(20260820),
         )
@@ -236,7 +250,8 @@ def reproduce_rq2(data_dir: Path, output_dir: Path) -> dict:
     assert len(source) == 84 and source["participant_id"].nunique() == 28
     assert source["task_id"].nunique() == 84
     assert source.groupby("participant_id")["genre"].nunique().eq(3).all()
-    outputs = {**numeric_rq2(source), **coding_rq2(codes)}
+    participant_order = load_participant_order(data_dir, source)
+    outputs = {**numeric_rq2(source, participant_order), **coding_rq2(codes)}
     output_dir.mkdir(parents=True, exist_ok=True)
     for name, frame in outputs.items():
         save_csv(frame, output_dir / name)
@@ -245,15 +260,15 @@ def reproduce_rq2(data_dir: Path, output_dir: Path) -> dict:
                    for name, frame in outputs.items()],
         "bootstrap": {
             "method": "BCa", "confidence_level": .95, "n_resamples": 20000,
-            "seed": 20260820, "learner_order": "public participant_id ascending",
-            "original_limits_may_differ_due_to_finite_resampling_order": True,
+            "seed": 20260820, "learner_order": "data/resampling_order.json: participant_order",
+            "fixed_released_pseudonym_order": True,
             "original_confidence_limits_are_not_modified": True,
         },
     }
 
 
 def compare_rq2(output_dir: Path, reference_dir: Path) -> dict:
-    """Validate deterministic cells; report BCa CI differences explicitly."""
+    """Validate all reference cells, including fixed-seed BCa confidence limits."""
     reports, drift = [], []
     all_passed = True
     for name in OUTPUT_FILES:
@@ -270,7 +285,6 @@ def compare_rq2(output_dir: Path, reference_dir: Path) -> dict:
                             drift.append({"metric": label, "column": column,
                                           "public_replay": float(new), "original_reference": float(original),
                                           "absolute_difference": float(abs(new-original))})
-                    continue
                 if pd.api.types.is_numeric_dtype(got[column]) and pd.api.types.is_numeric_dtype(ref[column]):
                     same = np.allclose(got[column], ref[column], rtol=1e-8, atol=1e-9, equal_nan=True)
                 else:
@@ -283,13 +297,14 @@ def compare_rq2(output_dir: Path, reference_dir: Path) -> dict:
                         "deterministic_cells_passed": bool(passed), "mismatch_columns": bad_columns})
     return {
         "deterministic_statistics_passed": bool(all_passed),
+        "all_statistics_passed": bool(all_passed),
         "comparison_tolerance": {"relative": 1e-8, "absolute": 1e-9},
         "tables": reports,
         "bca_confidence_limit_comparison": {
             "different_cells": len(drift),
             "max_absolute_difference": max((r["absolute_difference"] for r in drift), default=0.),
             "details": drift,
-            "explanation": "Public participant-ID ordering changes finite Monte Carlo resamples; original limits are retained in references.",
+            "explanation": "The fixed released pseudonym order preserves the finite resampling sequence; confidence limits are checked against the unchanged original references.",
         },
     }
 
@@ -307,7 +322,7 @@ def main() -> None:
         report["validation"] = compare_rq2(args.output, args.reference)
     (args.output / "rq2_validation.json").write_text(json.dumps(report, ensure_ascii=False, indent=2))
     print(json.dumps(report, ensure_ascii=False, indent=2))
-    if args.reference and not report["validation"]["deterministic_statistics_passed"]:
+    if args.reference and not report["validation"]["all_statistics_passed"]:
         raise SystemExit(1)
 
 

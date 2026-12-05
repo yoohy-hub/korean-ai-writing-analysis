@@ -1,0 +1,30 @@
+{
+  "scope": "All 252 analysis-input text copies; personal names and contact identifiers replaced. Other biographical content retained.",
+  "texts": 252,
+  "tasks": 84,
+  "participants": 28,
+  "changed_texts": 31,
+  "replacement_spans": 31,
+  "personal_name_spans": 21,
+  "contact_account_spans": 9,
+  "telephone_spans": 1,
+  "six_automated_metric_values_compared": 1512,
+  "six_automated_metric_differences": 0,
+  "form_source_metric_and_count_values_compared": 840,
+  "form_source_differences": 0,
+  "all_recorded_original_name_values_absent": true,
+  "all_recorded_original_contact_values_absent": true,
+  "phone_replacement_preserves_original_digit_count": true,
+  "manual_error_counts_changed": false,
+  "researcher_confirmed_coding_values_changed": false,
+  "other_original_text_content_changed": false,
+  "verification_method": "Each deidentified input was recomputed with the unmodified public measurement functions and compared numerically with the original input. Exact equality was required.",
+  "text_input_file_sha256": "67de8e0a39a382ecf423f7b50db30f25be586e4714cacbcf963828cecd39bbad",
+  "provenance_note": {
+    "task_id": "T028",
+    "version": "A",
+    "note": "A transcription/output preamble present in the actual analysis input is retained; this file is an analysis-input copy, not a claim of verbatim original handwritten transcription."
+  },
+  "phone_all_digits_replaced_with_zero": true,
+  "unmasked_phone_pattern_matches": 0
+}

@@ -47,6 +47,20 @@
       "c_new_bigrams"
     ]
   },
-  "value_policy": "Paper-scope numerical measurements and existing coding labels; retained cell values are unchanged. Learner text and direct identifiers are excluded.",
-  "privacy": "Independently shuffled participant/task/unit pseudonyms; no identity keys, original identifiers, learner texts or contact details."
+  "value_policy": "Published-study numerical measurements and existing coding labels are preserved. The pseudonymized text file contains analysis-input copies for the three versions of each task.",
+  "privacy": "Participant, task and unit keys are pseudonyms. Identified personal names and contact strings in the analysis inputs were replaced. Identity keys, original identifiers and original workbooks are excluded. Background content remains in the writing.",
+  "texts_pseudonymized.csv": {
+    "rows": 84,
+    "columns": [
+      "participant_id",
+      "task_id",
+      "genre",
+      "A_text",
+      "B_text",
+      "C_text",
+      "A_manual_error_count",
+      "B_manual_error_count",
+      "C_manual_error_count"
+    ]
+  }
 }

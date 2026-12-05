@@ -1,14 +1,15 @@
-"""Replay the manuscript's six F1-F3 measures and manually coded F4.
+"""Replay the published six F1–F3 measures and manually coded F4.
 
-Each text is measured before release. This module averages the three task
-measurements within each participant and version, then calculates omnibus
-statistics and the three within-measure pairwise tests. Stored omnibus
-multiplicity-adjusted p-values are reference-only and are not recalculated
-or inserted into these computed tables.
+Table 3 defaults to historical Holm adjustment using the archived family size
+and ranks of the six reported tests; omitted test names, measurements and
+p-values are not required or distributed. The note-5 six-measure Holm values
+remain a separate column. Fixed ranks apply only to this release's numerical
+measurements. Topic comparisons use six-measure Holm; F4 remains separate.
 """
 from __future__ import annotations
 
 from itertools import combinations
+import json
 from pathlib import Path
 
 import numpy as np
@@ -41,6 +42,8 @@ REF_ABC = 'RQ1_13_제4장_A_B_C_통합통계표.csv'
 REF_F4 = 'RQ1_20_F4_ABC_Friedman.csv'
 REF_F4_PAIR = 'RQ1_21_F4_ABC_Wilcoxon.csv'
 REF_TOPIC = 'RQ1_23_확정주검정_유형효과.csv'
+TABLE3_FAMILY_FILE = 'table3_holm_family.json'
+HERE = Path(__file__).resolve().parent
 
 
 def validate_input(frame):
@@ -135,6 +138,72 @@ def wilcoxon_pairs(wide, conditions, metric, remove_zero_before_test=False):
     return rows
 
 
+def replay_table3_holm(frame, abc_rows, data_dir):
+    """Replay this release's Table 3 adjustment from public tests and fixed ranks.
+
+    In the archived family the unreported preceding weighted term does not
+    dominate any reported result. This condition was checked against the
+    archived analysis during release preparation. Later unreported ranks do
+    not affect earlier reported tests. These are study-specific metadata,
+    not a generic Holm implementation for altered or external observations.
+    """
+    metadata_path = Path(data_dir) / TABLE3_FAMILY_FILE
+    metadata = json.loads(metadata_path.read_text(encoding='utf-8'))
+    if set(metadata) != {'historical_family_size', 'reported_test_ranks'}:
+        raise ValueError('Unexpected Table 3 rank metadata fields')
+    family_size = metadata['historical_family_size']
+    ranks = metadata['reported_test_ranks']
+    if type(family_size) is not int or family_size != 9:
+        raise ValueError('Historical Table 3 family size must be 9')
+    if not isinstance(ranks, dict) or set(ranks) != set(METRICS):
+        raise ValueError('Table 3 ranks must cover exactly the six reported measures')
+    if any(type(rank) is not int or not 1 <= rank <= family_size for rank in ranks.values()):
+        raise ValueError('Table 3 ranks must be one-based family positions')
+    if len(set(ranks.values())) != len(ranks):
+        raise ValueError('Table 3 ranks must be unique')
+
+    # Compare the measured cells rather than CSV bytes: remeasurement can
+    # serialize an identical floating-point quantity with a different spelling.
+    keys = ['participant_id', 'task_id', 'genre', 'version']
+    baseline = pd.read_csv(HERE / 'data' / 'text_metrics.csv', encoding='utf-8-sig')
+    expected = baseline.set_index(keys).sort_index()
+    actual = frame.set_index(keys).sort_index()
+    if not actual.index.is_unique or not expected.index.is_unique or not actual.index.equals(expected.index):
+        raise ValueError('Historical Table 3 ranks are restricted to the released sample')
+    if not np.allclose(actual[list(METRICS)].to_numpy(dtype=float),
+                       expected[list(METRICS)].to_numpy(dtype=float),
+                       rtol=1e-12, atol=1e-12, equal_nan=False):
+        raise ValueError('Historical Table 3 ranks cannot be applied to altered measurements')
+
+    reference = pd.read_csv(HERE / 'reference' / 'aggregates' / REF_ABC,
+                            encoding='utf-8-sig').set_index('지표')
+    rows = {row['metric']: row for row in abc_rows}
+    for metric, label in METRICS.items():
+        archived = reference.loc[label]
+        expected_raw = stats.f.sf(archived['F'], archived['df1'], archived['df2'])
+        if not np.isclose(rows[metric]['p_uncorrected'], expected_raw,
+                          rtol=1e-8, atol=1e-12):
+            raise ValueError('Table 3 raw p-value differs from the archived public test')
+    rank_order = sorted(METRICS, key=ranks.__getitem__)
+    p_order = sorted(METRICS, key=lambda metric: rows[metric]['p_uncorrected'])
+    if rank_order != p_order:
+        raise ValueError('Reported raw p ordering is incompatible with archived Table 3 ranks')
+    running = 0.0
+    for metric in rank_order:
+        row = rows[metric]
+        weighted = (family_size - ranks[metric] + 1) * row['p_uncorrected']
+        running = min(1.0, max(running, weighted))
+        row['p_holm_original_9'] = running
+        row['historical_family_rank'] = ranks[metric]
+    return {'metadata_file': TABLE3_FAMILY_FILE, 'historical_family_size': family_size,
+            'reported_test_ranks': ranks, 'default_column': 'p_holm_original_9',
+            'separate_note5_column': 'p_holm_f1_f3',
+            'scope_guard': 'Released sample keys, six measurement cells and archived raw p-values',
+            'auxiliary_test_values_distributed': False,
+            'auxiliary_tests_independently_recomputed': False,
+            'omitted_preceding_weighted_terms': 'Checked not to determine reported maxima during release preparation'}
+
+
 def reproduce_rq1(data_dir: Path, output_dir: Path) -> dict:
     frame = pd.read_csv(Path(data_dir) / 'text_metrics.csv', encoding='utf-8-sig')
     validate_input(frame)
@@ -150,6 +219,11 @@ def reproduce_rq1(data_dir: Path, output_dir: Path) -> dict:
             index='participant_id', columns='genre', values='delta').reindex(columns=GENRES)
         topic_rows.append({'metric': metric, **descriptive(delta, GENRES), **anova_summary(delta)})
         topic_pairs.extend(t_pairs(delta, GENRES, metric))
+    for rows in (abc_rows, topic_rows):
+        adjusted = holm_adjust([row['p_uncorrected'] for row in rows])
+        for row, p_adjusted in zip(rows, adjusted):
+            row['p_holm_f1_f3'] = p_adjusted
+    table3_replay = replay_table3_holm(frame, abc_rows, data_dir)
     task = task_values(frame, F4)
     learner = task.groupby(level='participant_id')[VERSIONS].mean()
     f4_rows = [{'metric': F4, **descriptive(learner, VERSIONS), **friedman_summary(learner)}]
@@ -161,11 +235,14 @@ def reproduce_rq1(data_dir: Path, output_dir: Path) -> dict:
     tables = [abc_rows, abc_pairs, f4_rows, f4_pairs, topic_rows, topic_pairs]
     for filename, rows in zip(OUTPUT_FILES, tables):
         save_csv(pd.DataFrame(rows), output_dir / filename)
-    return {'mode': 'manuscript_scope_numeric_replay', 'participants': 28, 'tasks': 84,
+    return {'mode': 'paper_scope_with_table3_historical_holm_replay', 'participants': 28, 'tasks': 84,
             'texts': 252, 'automated_manuscript_measures': 6, 'manual_accuracy_measures': 1,
             'outputs': OUTPUT_FILES, 'nlp_recomputed': False, 'manual_coding_changed': False,
-            'omnibus_adjusted_p_recalculated': False,
-            'omnibus_adjusted_p_policy': 'Stored manuscript values are reference-only. Computed tables contain unadjusted omnibus p-values and within-measure pairwise Holm values.'}
+            'omnibus_adjusted_p_recalculated': True,
+            'holm_omnibus_family_sizes': {'ABC_historical': 9, 'ABC_note5_F1_F3': 6, 'genre_F1_F3': 6},
+            'table3_historical_holm_replay': table3_replay,
+            'f4_omnibus': 'Separate Friedman test',
+            'holm_pairwise_family_size_per_measure': 3}
 
 
 def compare_rq1(output_dir: Path, reference_dir: Path) -> dict:
@@ -185,8 +262,15 @@ def compare_rq1(output_dir: Path, reference_dir: Path) -> dict:
     comparisons = []
     def check(label, got, expected):
         comparisons.append({'check': label, 'passed': bool(np.isclose(got, expected, rtol=1e-8, atol=1e-9, equal_nan=True))})
+    abc_reference_raw = [stats.f.sf(ref_abc.loc[label, 'F'], ref_abc.loc[label, 'df1'],
+                                  ref_abc.loc[label, 'df2']) for label in METRICS.values()]
+    genre_reference_raw = [ref_topic.loc[label, '원p'] for label in METRICS.values()]
+    abc_expected = dict(zip(METRICS, holm_adjust(abc_reference_raw)))
+    genre_expected = dict(zip(METRICS, holm_adjust(genre_reference_raw)))
     for metric, label in METRICS.items():
         got, ref = abc.loc[metric], ref_abc.loc[label]
+        check(metric + ': ABC archived-family Holm p', got['p_holm_original_9'], ref['Holm_p'])
+        check(metric + ': ABC six-measure Holm p', got['p_holm_f1_f3'], abc_expected[metric])
         check(metric + ': ABC n', got['n'], ref['n'])
         for version in VERSIONS:
             for stat in ['M', 'SD']:
@@ -215,6 +299,10 @@ def compare_rq1(output_dir: Path, reference_dir: Path) -> dict:
     prefixes = {'자기소개서': '자기소개서', '중고거래 글': '중고거래', 'SNS 글': 'SNS'}
     for metric, label in names.items():
         got, ref = topic.loc[metric], ref_topic.loc[label]
+        if metric in METRICS:
+            check(metric + ': topic six-measure Holm p', got['p_holm_f1_f3'], genre_expected[metric])
+        else:
+            check('F4: separate topic Friedman test', got['p_holm_f1_f3'], np.nan)
         check(metric + ': topic n', got['n'], ref['n'])
         for genre, prefix in prefixes.items():
             for stat in ['M', 'SD']:
@@ -224,9 +312,58 @@ def compare_rq1(output_dir: Path, reference_dir: Path) -> dict:
         for _, pair in topic_pairs[topic_pairs.metric == metric].iterrows():
             column = pair['after'] + ' - ' + pair['before'] + ' | Holm p'
             check(metric + ': topic pair ' + pair['before'] + pair['after'], pair['p_holm_within_measure'], ref[column])
+    # Transcribed p-value thresholds from Tables 3 and 4 of the published PDF.
+    # Thresholds are checked independently of significance-star categories.
+    table3_thresholds = {metric: .001 for metric in METRICS}
+    table3_thresholds['sentences'] = .01
+    bounds = [
+        ('3', metric, float(abc.loc[metric, 'p_holm_original_9']), threshold)
+        for metric, threshold in table3_thresholds.items()
+    ]
+    bounds.extend([
+        ('3', F4, float(f4['p_uncorrected']), .001),
+        ('4', 'predicates_per_sentence', float(topic.loc['predicates_per_sentence', 'p_holm_f1_f3']), .05),
+    ])
+    printed_comparison = [
+        {'table': table, 'metric': metric, 'computed_p': p,
+         'p_source_column': ('p_holm_original_9' if table == '3' and metric in METRICS
+                             else 'p_uncorrected' if metric == F4 else 'p_holm_f1_f3'),
+         'published_upper_bound': limit, 'within_published_bound': p < limit,
+         'same_significance_band': p < limit and p >= {
+             .001: 0, .01: .001, .05: .01
+         }[limit]}
+        for table, metric, p, limit in bounds
+    ]
+    archived_differences = [
+        {'comparison': comparison, 'metric': metric, 'computed_p_holm_f1_f3': float(computed),
+         'archived_p': float(archived)}
+        for comparison, computed_table, archived_table, archived_column in (
+            ('ABC', abc, ref_abc, 'Holm_p'), ('genre', topic, ref_topic, '전체_Holm_p')
+        )
+        for metric, label in METRICS.items()
+        for computed, archived in [
+            (computed_table.loc[metric, 'p_holm_f1_f3'], archived_table.loc[label, archived_column])
+        ]
+        if not np.isclose(computed, archived, rtol=1e-8, atol=1e-12)
+    ]
+    table3_historical = [
+        {'metric': metric, 'computed_p_holm_original_9': float(abc.loc[metric, 'p_holm_original_9']),
+         'archived_p': float(ref_abc.loc[label, 'Holm_p']),
+         'absolute_difference': abs(float(abc.loc[metric, 'p_holm_original_9']) - float(ref_abc.loc[label, 'Holm_p'])),
+         'passed': bool(np.isclose(abc.loc[metric, 'p_holm_original_9'], ref_abc.loc[label, 'Holm_p'], rtol=1e-8, atol=1e-12))}
+        for metric, label in METRICS.items()
+    ]
     failures = [comparison['check'] for comparison in comparisons if not comparison['passed']]
-    return {'passed': not failures, 'checked_numeric_cells': len(comparisons),
+    return {'passed': not failures and all(row['within_published_bound'] for row in printed_comparison)
+                       and all(row['passed'] for row in table3_historical),
+            'checked_numeric_cells': len(comparisons),
             'tolerance': {'relative': 1e-8, 'absolute': 1e-9}, 'failed_checks': failures,
-            'omnibus_adjusted_p_recalculated': False,
-            'reference_only_fields': {'ABC': ['Holm_p'], 'topic': ['전체_Holm_p', '판정']},
-            'scope': 'Descriptive statistics, omnibus statistics/df/unadjusted p/effect sizes, and within-measure pairwise Holm results. Reference-only omnibus adjusted p-values are not claimed as recalculated.'}
+            'omnibus_adjusted_p_recalculated': True,
+            'published_omnibus_p_comparison': printed_comparison,
+            'published_table3_default_column': 'p_holm_original_9',
+            'table3_historical_holm_comparison': table3_historical,
+            'table3_historical_holm_all_matched': all(row['passed'] for row in table3_historical),
+            'table4_adjustment': 'Six reported F1-F3 measures; not an exact replay of the archived broader topic family',
+            'archived_omnibus_adjusted_p_differences': archived_differences,
+            'archived_differences_column': 'p_holm_f1_f3 (separate six-measure scope)',
+            'scope': 'Descriptive and test statistics, effect sizes, historical Table 3 Holm replay, separate note-5 six-measure Holm, and within-measure pairwise Holm. Topic six-measure Holm is not claimed to equal historical topic adjusted p-values.'}

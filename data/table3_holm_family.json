@@ -1,0 +1,11 @@
+{
+  "historical_family_size": 9,
+  "reported_test_ranks": {
+    "characters": 4,
+    "eojeols": 3,
+    "sentences": 7,
+    "mattr20": 5,
+    "mean_sentence_length": 1,
+    "predicates_per_sentence": 6
+  }
+}
